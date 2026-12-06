@@ -163,6 +163,7 @@ export default function App() {
               muted={saveData.settings.muted}
               onPause={handlePause}
               onToggleMute={handleToggleMute}
+              onAction={(act) => gameRef.current?.performAction(act)}
               toast={toast}
             />
             <MemeOverlay activeMemePayload={activeMeme} />

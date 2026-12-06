@@ -1,10 +1,11 @@
 import React from 'react';
-import { Pause, Volume2, VolumeX } from 'lucide-react';
+import { Pause, Volume2, VolumeX, ArrowUp, ArrowDown } from 'lucide-react';
 
-export function GameHUD({ hud, powerUps, muted, onPause, onToggleMute, toast }) {
+export function GameHUD({ hud, powerUps, muted, onPause, onToggleMute, onAction, toast }) {
   const dangerPct = Math.round((hud.chaseProximity || 0.34) * 100);
   const minimalMarketUi = hud.zone === 'Local Market';
   const hideClutter = minimalMarketUi || hud.isCinematic;
+  const isDangerHigh = dangerPct >= 62;
 
   return (
     <div className="hud-root">
@@ -81,9 +82,9 @@ export function GameHUD({ hud, powerUps, muted, onPause, onToggleMute, toast }) 
 
       {!hideClutter && (
         <div className="hud-bottom">
-          <div className="chase-meter">
+          <div className={`chase-meter ${isDangerHigh ? 'danger-pulse' : ''}`}>
             <div className="chase-meter-header">
-              <span>EX SQUAD PROXIMITY</span>
+              <span>{isDangerHigh ? '⚠️ EXES RIGHT BEHIND!' : 'EX SQUAD PROXIMITY'}</span>
               <span>{dangerPct}%</span>
             </div>
             <div className="chase-meter-track">
@@ -91,8 +92,31 @@ export function GameHUD({ hud, powerUps, muted, onPause, onToggleMute, toast }) 
             </div>
           </div>
 
-          <div className="mobile-controls-hint">
-            Swipe: ◀ ▶ Lane • ▲ Jump • ▼ Slide
+          <div className="mobile-thumb-pads">
+            <button
+              type="button"
+              className="thumb-pad-btn jump"
+              aria-label="Jump"
+              onPointerDown={(e) => {
+                e.stopPropagation();
+                onAction?.('jump');
+              }}
+            >
+              <ArrowUp size={20} strokeWidth={3} />
+              <span>JUMP</span>
+            </button>
+            <button
+              type="button"
+              className="thumb-pad-btn slide"
+              aria-label="Slide"
+              onPointerDown={(e) => {
+                e.stopPropagation();
+                onAction?.('slide');
+              }}
+            >
+              <ArrowDown size={20} strokeWidth={3} />
+              <span>SLIDE</span>
+            </button>
           </div>
         </div>
       )}
