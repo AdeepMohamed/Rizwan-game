@@ -471,20 +471,48 @@ body,
 .hud-powerups {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 8px;
 }
 
 .powerup-chip {
   display: flex;
   align-items: center;
-  gap: 10px;
-  background: rgba(14, 16, 32, 0.88);
-  border: 2px solid var(--teal);
-  border-radius: 14px;
-  padding: 8px 12px;
-  min-width: 182px;
-  box-shadow: 0 8px 24px rgba(0, 210, 255, 0.28);
+  gap: 8px;
+  background: rgba(14, 16, 32, 0.82);
+  border: 1.5px solid var(--teal);
+  border-radius: 11px;
+  padding: 5px 9px;
+  width: fit-content;
+  max-width: 178px;
+  box-shadow: 0 6px 16px rgba(0, 210, 255, 0.22);
   animation: powerPopIn 0.28s cubic-bezier(0.22, 1.4, 0.36, 1), powerGlow 1.1s ease-in-out infinite alternate;
+}
+
+.powerup-emoji {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.powerup-chip-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.powerup-chip-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 105px;
+}
+
+.powerup-chip-time {
+  color: var(--gold);
 }
 
 @keyframes powerPopIn {
@@ -843,11 +871,21 @@ body,
     font-size: 0.68rem;
   }
   .event-toast {
-    top: 90px;
-    font-size: 0.74rem;
+    top: auto;
+    bottom: 66px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.72rem;
     padding: 5px 11px;
-    max-width: 90vw;
+    max-width: 92vw;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+  .powerup-chip {
+    padding: 4px 8px;
+    max-width: 150px;
+  }
+  .powerup-chip-name {
+    max-width: 82px;
   }
 }
