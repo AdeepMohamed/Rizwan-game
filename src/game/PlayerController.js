@@ -130,9 +130,9 @@ export class PlayerController {
     return false;
   }
 
-  jump() {
+  jump(jumpMultiplier = 1) {
     if (this.isGrounded) {
-      this.vy = PHYSICS.jumpVelocity;
+      this.vy = PHYSICS.jumpVelocity * jumpMultiplier;
       this.isGrounded = false;
       this.isSliding = false;
       this.slideTimer = 0;

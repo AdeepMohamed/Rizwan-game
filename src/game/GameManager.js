@@ -53,13 +53,13 @@ export class GameManager {
     this.camera = new THREE.PerspectiveCamera(58, w / h, 0.1, 140);
 
     this.renderer = new THREE.WebGLRenderer({
-      antialias: !this._isMobileViewport(),
+      antialias: true, // Keep crisp edges on both mobile & desktop
       powerPreference: 'high-performance'
     });
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.08;
     this.renderer.setSize(w, h);
-    this.renderer.shadowMap.type = THREE.BasicShadowMap;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.container.appendChild(this.renderer.domElement);
 
     // Clean balanced sky/sun lighting (no stray low-angle light creating road glare hotspots)
@@ -87,7 +87,8 @@ export class GameManager {
   }
 
   _initSystems() {
-    this.textures = ProceduralTextures.createAll();
+    const maxAniso = Math.min(8, this.renderer.capabilities.getMaxAnisotropy?.() || 4);
+    this.textures = ProceduralTextures.createAll(maxAniso);
 
     // Generate lightweight PBR reflection environment map for real chrome skyscrapers & metallic surfaces
     if (this.textures.cityEnvEquirect) {
@@ -122,15 +123,17 @@ export class GameManager {
 
   applyQuality(qualityMode = 'auto') {
     const mobile = this._isMobileViewport();
-    const resolved = qualityMode === 'auto' ? (mobile ? 'low' : 'high') : qualityMode;
+    // Auto now renders sharp Retina/HD clarity (up to 2x DPR, shadows & bloom enabled) on mobile too;
+    // users on older devices can still pick 'low' (Mobile Saver) in Settings.
+    const dprCap = mobile ? 2.0 : 2.0;
 
-    if (resolved === 'low') {
+    if (qualityMode === 'low') {
       this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.35));
       this.renderer.shadowMap.enabled = false;
       this.dirLight.castShadow = false;
       this.useBloom = false;
     } else {
-      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, dprCap));
       this.renderer.shadowMap.enabled = true;
       this.dirLight.castShadow = true;
       this.useBloom = true;
@@ -269,11 +272,16 @@ export class GameManager {
   }
 
   _handleObstacleHit(obs, obsIndex) {
-    // Invincible or Auto Escape smashes obstacle cleanly
+    // Invincible, Auto Escape, Amma Call, or Post-Shield Grace smashes obstacle cleanly
     if (this.powerUps.isProtectedFromObstacles()) {
+      const isSmashBonus = this.powerUps.has('single_pasanga');
+      if (isSmashBonus) {
+        this.scoreMgr.score += 50;
+        this.cb.onToast?.('SMASH! +50 BONUS PTS!');
+      }
       this.particles.emitBurst(obs.group.position.x, 1.0, obs.group.position.z, {
-        count: 16,
-        color: 0x00d2ff,
+        count: 18,
+        color: isSmashBonus ? 0x00d2ff : 0xffb703,
         speed: 7.5,
         scale: 1.4
       });
@@ -284,21 +292,21 @@ export class GameManager {
       return;
     }
 
-    // Meme Shield blocks one collision!
+    // Meme Shield blocks one collision, blasts exes back, and grants 1.25s post-hit grace!
     if (this.powerUps.consumeShield()) {
       this.particles.emitBurst(this.player.x, 1.1, 0, {
-        count: 22,
+        count: 24,
         color: 0xa855f7,
-        speed: 8,
-        scale: 1.5
+        speed: 8.5,
+        scale: 1.55
       });
       this.spawner._releaseObstacle(obs);
       this.spawner.activeObstacles.splice(obsIndex, 1);
-      this.enemies.pushBack(0.35);
+      this.enemies.pushBack(0.42);
       this.player.triggerStumble();
       this.cameraCtrl.triggerShake(0.28, 0.28);
       this.audio.playShieldBreak();
-      this.cb.onToast?.('Meme Shield blocked the crash!');
+      this.cb.onToast?.('Meme Shield blocked! +1.2s Grace!');
       this.memes.trigger('love_failure', { force: true });
       return;
     }
@@ -312,7 +320,13 @@ export class GameManager {
     this.speed = Math.min(PHYSICS.maxSpeed, this.speed + PHYSICS.speedRampPerSec * dt);
     const effectiveSpeed = this.speed * this.powerUps.getSpeedMultiplier();
 
-    this.powerUps.update(dt);
+    const { weddingCoinsEarned } = this.powerUps.update(dt);
+    if (weddingCoinsEarned > 0) {
+      for (let i = 0; i < weddingCoinsEarned; i++) {
+        this.scoreMgr.addCoin(this.powerUps.getScoreMultiplier());
+      }
+      this.audio.playCoin();
+    }
     const wasGrounded = this.player.isGrounded;
     this.player.update(dt, effectiveSpeed, this.powerUps);
     if (!wasGrounded && this.player.isGrounded) {
@@ -382,12 +396,13 @@ export class GameManager {
 
     const playerBox = this.player.getHitbox();
 
-    // Coins
+    // Coins (with 3-lane magnet range on Auto Escape & medium range on Single Pasanga)
     const collectedCoins = CollisionSystem.collectCoins(
       playerBox,
       this.spawner.activeCoins,
       this.powerUps.hasCoinMagnet(),
-      dt
+      dt,
+      this.powerUps.getMagnetRange()
     );
     if (collectedCoins.length > 0) {
       for (const item of collectedCoins) {
@@ -421,7 +436,12 @@ export class GameManager {
       this.audio.playPowerUp();
       this.cb.onToast?.(`${def.emoji} ${def.name}: ${def.desc}`);
       if (def.id === 'best_friend' || def.id === 'fake_wedding') {
-        this.enemies.pushBack(0.45);
+        this.enemies.pushBack(0.48);
+      } else if (def.id === 'amma_call') {
+        this.enemies.pushBack(0.28);
+        this.scoreMgr.score += 150;
+      } else if (def.id === 'auto_escape') {
+        this.enemies.pushBack(0.32);
       }
       if (def.memeId) {
         this.memes.trigger(def.memeId, { force: true });
@@ -521,7 +541,7 @@ export class GameManager {
     this.audio.unlock();
     if (action === 'left' && this.player.moveLeft()) this.audio.playLane();
     else if (action === 'right' && this.player.moveRight()) this.audio.playLane();
-    else if (action === 'jump' && this.player.jump()) this.audio.playJump();
+    else if (action === 'jump' && this.player.jump(this.powerUps.getJumpBoost())) this.audio.playJump();
     else if (action === 'slide' && this.player.slide()) this.audio.playSlide();
   }
 

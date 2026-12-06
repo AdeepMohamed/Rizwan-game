@@ -22,7 +22,7 @@ export class CollisionSystem {
     return null;
   }
 
-  static collectCoins(playerBox, coins, magnetActive, dt) {
+  static collectCoins(playerBox, coins, magnetActive, dt, magnetRange = 8) {
     const collected = [];
     const px = (playerBox.minX + playerBox.maxX) * 0.5;
     const py = (playerBox.minY + playerBox.maxY) * 0.5;
@@ -31,10 +31,10 @@ export class CollisionSystem {
       const c = coins[i];
       const pos = c.mesh.position;
 
-      if (magnetActive && pos.z > -12 && pos.z < 3) {
-        pos.x += (px - pos.x) * Math.min(1, dt * 11);
-        pos.y += (py - pos.y) * Math.min(1, dt * 11);
-        pos.z += (0 - pos.z) * Math.min(1, dt * 11);
+      if (magnetActive && pos.z > -16 && pos.z < 3 && Math.abs(pos.x - px) <= magnetRange) {
+        pos.x += (px - pos.x) * Math.min(1, dt * 14);
+        pos.y += (py - pos.y) * Math.min(1, dt * 14);
+        pos.z += (0 - pos.z) * Math.min(1, dt * 14);
       }
 
       const dx = Math.abs(pos.x - px);

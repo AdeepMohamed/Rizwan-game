@@ -5,8 +5,8 @@
  * Zero network fetches, tiny memory footprint (mobile-safe), big visual upgrade!
  */
 export class ProceduralTextures {
-  static createAll() {
-    return {
+  static createAll(maxAnisotropy = 4) {
+    const map = {
       road: this.makeRoadTexture(),
       roadRoughness: this.makeRoadRoughnessTexture(),
       sidewalk: this.makeSidewalkTexture(),
@@ -63,6 +63,14 @@ export class ProceduralTextures {
       heroFaceSmug: this.makeHeroFaceTexture('/assets/memes/smug-blue.jpg', { sx: 0.12, sy: 0.16, sw: 0.72, sh: 0.68 }),
       heroFaceVibe: this.makeHeroFaceTexture('/assets/memes/headphones-vibe.webp', { sx: 0.42, sy: 0.25, sw: 0.26, sh: 0.24 })
     };
+
+    // Apply anisotropic filtering so road, buildings, and signs look razor-sharp on mobile screens
+    Object.values(map).forEach((tex) => {
+      if (tex && tex.isTexture) {
+        tex.anisotropy = maxAnisotropy;
+      }
+    });
+    return map;
   }
 
   static makeRoadTexture() {

@@ -798,9 +798,9 @@ export class ObstacleSpawner {
       }
     }
 
-    // Spawn power-up occasionally in safe lane
+    // Spawn power-up steadily so players regularly enjoy strategic power-ups
     if (distanceMeters >= this.nextPowerUpDist) {
-      this.nextPowerUpDist = distanceMeters + 65 + Math.random() * 35;
+      this.nextPowerUpDist = distanceMeters + 42 + Math.random() * 24;
       const def = POWER_UPS[Math.floor(Math.random() * POWER_UPS.length)];
       this._spawnPowerUpPickup(def, LANES[safeLane], z - 7);
     }

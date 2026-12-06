@@ -54,16 +54,16 @@ export class CameraController {
   }
 
   update(dt, playerX, playerY, speedMultiplier = 1, isPortrait = false) {
-    // Slightly higher, wider framing on mobile portrait so all 3 lanes are clearly visible!
-    const desiredFov = (isPortrait ? 68 : 58) + (speedMultiplier > 1.15 ? 7 : 0);
+    // Clean sharp portrait framing so character & 3 lanes look detailed & crisp on mobile
+    const desiredFov = (isPortrait ? 62 : 58) + (speedMultiplier > 1.15 ? 6 : 0);
     if (Math.abs(this.camera.fov - desiredFov) > 0.1) {
       this.camera.fov += (desiredFov - this.camera.fov) * Math.min(1, dt * 6);
       this.camera.updateProjectionMatrix();
     }
 
     let targetX = playerX * 0.62;
-    let targetY = (isPortrait ? 4.75 : 4.15) + playerY * 0.38;
-    let targetZ = isPortrait ? 8.1 : 7.15;
+    let targetY = (isPortrait ? 4.4 : 4.15) + playerY * 0.38;
+    let targetZ = isPortrait ? 7.65 : 7.15;
 
     if (this.gameOverMode) {
       // Dramatic low-angle cinematic orbit around the 5-woman beatdown circle!

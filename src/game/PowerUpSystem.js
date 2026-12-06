@@ -7,10 +7,14 @@ export class PowerUpSystem {
   constructor(onUpdate) {
     this.onUpdate = onUpdate;
     this.active = new Map(); // id -> { def, remaining, duration }
+    this.graceTimer = 0; // Post-shield break invulnerability window
+    this.weddingCoinAccum = 0;
   }
 
   reset() {
     this.active.clear();
+    this.graceTimer = 0;
+    this.weddingCoinAccum = 0;
     this._emit();
   }
 
@@ -18,12 +22,14 @@ export class PowerUpSystem {
     const def = POWER_UPS.find((p) => p.id === id);
     if (!def) return null;
 
-    // Refresh duration if already active
     this.active.set(id, {
       def,
       remaining: def.duration,
       duration: def.duration
     });
+    if (id === 'fake_wedding') {
+      this.weddingCoinAccum = 0;
+    }
     this._emit();
     return def;
   }
@@ -31,6 +37,7 @@ export class PowerUpSystem {
   consumeShield() {
     if (!this.active.has('meme_shield')) return false;
     this.active.delete('meme_shield');
+    this.graceTimer = 1.25; // 1.25s post-shield grace so stacked obstacles don't chain-kill
     this._emit();
     return true;
   }
@@ -40,7 +47,7 @@ export class PowerUpSystem {
   }
 
   isInvincible() {
-    return this.active.has('single_pasanga') || this.active.has('auto_escape');
+    return this.active.has('single_pasanga') || this.active.has('auto_escape') || this.graceTimer > 0;
   }
 
   isProtectedFromObstacles() {
@@ -49,8 +56,9 @@ export class PowerUpSystem {
 
   getSpeedMultiplier() {
     let mult = 1;
-    if (this.active.has('amma_call')) mult *= 1.38;
-    if (this.active.has('auto_escape')) mult *= 1.25;
+    if (this.active.has('amma_call')) mult *= 1.4;
+    if (this.active.has('auto_escape')) mult *= 1.26;
+    if (this.active.has('best_friend') && !this.active.has('amma_call')) mult *= 0.82; // Focus slow-mo!
     return mult;
   }
 
@@ -61,8 +69,18 @@ export class PowerUpSystem {
     return mult;
   }
 
+  getJumpBoost() {
+    return this.active.has('fake_wedding') ? 1.12 : 1;
+  }
+
   hasCoinMagnet() {
     return this.active.has('auto_escape') || this.active.has('single_pasanga');
+  }
+
+  getMagnetRange() {
+    if (this.active.has('auto_escape')) return 12; // 3-lane full magnet!
+    if (this.active.has('single_pasanga')) return 6.5;
+    return 0;
   }
 
   areChasersDistracted() {
@@ -70,16 +88,32 @@ export class PowerUpSystem {
   }
 
   update(dt) {
-    if (this.active.size === 0) return;
-    let changed = false;
-    for (const [id, entry] of this.active.entries()) {
-      entry.remaining -= dt;
-      if (entry.remaining <= 0) {
-        this.active.delete(id);
-      }
-      changed = true;
+    if (this.graceTimer > 0) {
+      this.graceTimer = Math.max(0, this.graceTimer - dt);
     }
-    if (changed) this._emit();
+
+    let weddingCoinsEarned = 0;
+    if (this.active.has('fake_wedding')) {
+      this.weddingCoinAccum += dt;
+      while (this.weddingCoinAccum >= 0.65) {
+        this.weddingCoinAccum -= 0.65;
+        weddingCoinsEarned += 1;
+      }
+    }
+
+    if (this.active.size > 0) {
+      let changed = false;
+      for (const [id, entry] of this.active.entries()) {
+        entry.remaining -= dt;
+        if (entry.remaining <= 0) {
+          this.active.delete(id);
+        }
+        changed = true;
+      }
+      if (changed) this._emit();
+    }
+
+    return { weddingCoinsEarned };
   }
 
   getActiveList() {
