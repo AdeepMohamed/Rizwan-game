@@ -22,6 +22,8 @@ export class PowerUpSystem {
     const def = POWER_UPS.find((p) => p.id === id);
     if (!def) return null;
 
+    // Only one superpower active at a time so powers don't stack or clutter HUD
+    this.active.clear();
     this.active.set(id, {
       def,
       remaining: def.duration,

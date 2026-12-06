@@ -668,7 +668,7 @@ export class ObstacleSpawner {
     this.nextPowerUpDist = 45;
   }
 
-  update(dt, speed, distanceMeters, themeId, callbacks) {
+  update(dt, speed, distanceMeters, themeId, callbacks, hasActiveTimedPower = false) {
     // Move active obstacles toward player (+Z)
     for (let i = this.activeObstacles.length - 1; i >= 0; i--) {
       const obs = this.activeObstacles[i];
@@ -739,13 +739,13 @@ export class ObstacleSpawner {
     // Advance spawn cursor
     this.spawnCursorZ += speed * dt;
     while (this.spawnCursorZ > -86) {
-      this._spawnWave(distanceMeters, themeId, callbacks);
+      this._spawnWave(distanceMeters, themeId, callbacks, hasActiveTimedPower);
       const spacing = Math.max(15.5, 22.5 - speed * 0.22);
       this.spawnCursorZ -= spacing;
     }
   }
 
-  _spawnWave(distanceMeters, themeId, callbacks) {
+  _spawnWave(distanceMeters, themeId, callbacks, hasActiveTimedPower = false) {
     const z = this.spawnCursorZ - 26;
 
     // Trigger periodic comedy road events!
@@ -798,9 +798,9 @@ export class ObstacleSpawner {
       }
     }
 
-    // Spawn power-up steadily so players regularly enjoy strategic power-ups
-    if (distanceMeters >= this.nextPowerUpDist) {
-      this.nextPowerUpDist = distanceMeters + 42 + Math.random() * 24;
+    // Spawn one power-up at a time (wait until current timed power finishes + cooldown gap)
+    if (!hasActiveTimedPower && this.activePowerUps.length === 0 && distanceMeters >= this.nextPowerUpDist) {
+      this.nextPowerUpDist = distanceMeters + 58 + Math.random() * 30;
       const def = POWER_UPS[Math.floor(Math.random() * POWER_UPS.length)];
       this._spawnPowerUpPickup(def, LANES[safeLane], z - 7);
     }

@@ -379,20 +379,30 @@ export class GameManager {
       }
     }
 
-    this.spawner.update(dt, effectiveSpeed, this.scoreMgr.distance, zone.id, {
-      onComedyEvent: (kind, msg) => {
-        if (zone.id !== 'local_market') {
-          this.cb.onToast?.(msg);
+    const hasActiveTimedPower =
+      this.powerUps.active.size > 0 && !this.powerUps.has('meme_shield');
+
+    this.spawner.update(
+      dt,
+      effectiveSpeed,
+      this.scoreMgr.distance,
+      zone.id,
+      {
+        onComedyEvent: (kind, msg) => {
+          if (zone.id !== 'local_market') {
+            this.cb.onToast?.(msg);
+          }
+          if (kind === 'surprise_auto') this.audio.playHorn();
+          if (kind === 'slipper' || kind === 'aunty') {
+            this.memes.trigger('enna_da');
+            this.audio.playMemePop();
+          } else if (kind === 'friend_shout') {
+            this.memes.trigger('brother_please');
+          }
         }
-        if (kind === 'surprise_auto') this.audio.playHorn();
-        if (kind === 'slipper' || kind === 'aunty') {
-          this.memes.trigger('enna_da');
-          this.audio.playMemePop();
-        } else if (kind === 'friend_shout') {
-          this.memes.trigger('brother_please');
-        }
-      }
-    });
+      },
+      hasActiveTimedPower
+    );
 
     const playerBox = this.player.getHitbox();
 
