@@ -63,7 +63,15 @@ export class ProceduralTextures {
       coconutSign: this.makeSignTexture('#14532d', '#fde047', 'FRESH ELANEER - CHILLED'),
       heroFaceNavy: this.makeHeroFaceTexture('/assets/memes/hero-navy.webp', { sx: 0.27, sy: 0.28, sw: 0.45, sh: 0.42 }),
       heroFaceSmug: this.makeHeroFaceTexture('/assets/memes/smug-blue.jpg', { sx: 0.12, sy: 0.16, sw: 0.72, sh: 0.68 }),
-      heroFaceVibe: this.makeHeroFaceTexture('/assets/memes/headphones-vibe.webp', { sx: 0.42, sy: 0.25, sw: 0.26, sh: 0.24 })
+      heroFaceVibe: this.makeHeroFaceTexture('/assets/memes/headphones-vibe.webp', { sx: 0.42, sy: 0.25, sw: 0.26, sh: 0.24 }),
+      denimPants: this.makeDenimTexture(),
+      angryGirlFace: this.makeAngryGirlFaceTexture(),
+      kurtiCrimson: this.makeFabricPatternTexture('#e63946', '#ffd166', 'floral'),
+      kurtiMagenta: this.makeFabricPatternTexture('#ff006e', '#fde047', 'diamond'),
+      kurtiRoyal: this.makeFabricPatternTexture('#7209b7', '#00d2ff', 'stripe'),
+      kurtiAmber: this.makeFabricPatternTexture('#fb8500', '#fffbeb', 'floral'),
+      kurtiTeal: this.makeFabricPatternTexture('#0096c7', '#ffbe0b', 'diamond'),
+      sareeSilk: this.makeFabricPatternTexture('#9d0208', '#fbbf24', 'saree')
     };
 
     // Apply anisotropic filtering so road, buildings, and signs look razor-sharp on mobile screens
@@ -1213,6 +1221,155 @@ export class ProceduralTextures {
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, 256, 18);
     ctx.fillRect(0, 110, 256, 18);
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+
+  static makeDenimTexture() {
+    const c = document.createElement('canvas');
+    c.width = 128;
+    c.height = 128;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#1b2233';
+    ctx.fillRect(0, 0, 128, 128);
+    // Subtle denim twill grain + golden stitch seams
+    for (let i = 0; i < 600; i++) {
+      ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.12)';
+      ctx.fillRect(Math.random() * 128, Math.random() * 128, 2, 1);
+    }
+    ctx.fillStyle = 'rgba(251, 191, 36, 0.35)';
+    ctx.fillRect(6, 0, 2, 128);
+    ctx.fillRect(120, 0, 2, 128);
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+
+  static makeFabricPatternTexture(baseHex, accentHex, style = 'floral') {
+    const c = document.createElement('canvas');
+    c.width = 256;
+    c.height = 256;
+    const ctx = c.getContext('2d');
+
+    ctx.fillStyle = baseHex;
+    ctx.fillRect(0, 0, 256, 256);
+
+    if (style === 'saree') {
+      // Rich Kanjeevaram gold zari borders + diagonal pleats
+      ctx.fillStyle = accentHex;
+      ctx.fillRect(0, 212, 256, 44);
+      ctx.fillStyle = '#78350f';
+      ctx.fillRect(0, 206, 256, 6);
+      ctx.fillStyle = 'rgba(255,255,255,0.14)';
+      for (let x = 0; x < 256; x += 28) {
+        ctx.fillRect(x, 0, 4, 206);
+      }
+    } else if (style === 'diamond') {
+      ctx.fillStyle = accentHex;
+      for (let y = 18; y < 210; y += 36) {
+        for (let x = 18; x < 256; x += 36) {
+          ctx.beginPath();
+          ctx.moveTo(x, y - 8);
+          ctx.lineTo(x + 8, y);
+          ctx.lineTo(x, y + 8);
+          ctx.lineTo(x - 8, y);
+          ctx.fill();
+        }
+      }
+      ctx.fillStyle = accentHex;
+      ctx.fillRect(0, 224, 256, 24);
+    } else if (style === 'stripe') {
+      ctx.fillStyle = 'rgba(255,255,255,0.16)';
+      for (let x = 12; x < 256; x += 32) {
+        ctx.fillRect(x, 0, 8, 220);
+      }
+      ctx.fillStyle = accentHex;
+      ctx.fillRect(0, 220, 256, 28);
+    } else {
+      // Floral / festive embroidery dots + gold hem border
+      for (let y = 24; y < 206; y += 38) {
+        for (let x = 24; x < 240; x += 38) {
+          ctx.fillStyle = accentHex;
+          ctx.beginPath();
+          ctx.arc(x, y, 6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(x, y, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.fillStyle = accentHex;
+      ctx.fillRect(0, 224, 256, 24);
+    }
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+
+  static makeAngryGirlFaceTexture() {
+    const c = document.createElement('canvas');
+    c.width = 256;
+    c.height = 256;
+    const ctx = c.getContext('2d');
+
+    // Warm skin base
+    ctx.fillStyle = '#d49a73';
+    ctx.fillRect(0, 0, 256, 256);
+
+    // Subtle rosy cheeks
+    ctx.fillStyle = 'rgba(230, 57, 70, 0.25)';
+    ctx.beginPath();
+    ctx.arc(70, 150, 22, 0, Math.PI * 2);
+    ctx.arc(186, 150, 22, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Red bindi dot on forehead
+    ctx.fillStyle = '#dc2626';
+    ctx.beginPath();
+    ctx.arc(128, 86, 6, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Fierce angled angry eyebrows
+    ctx.strokeStyle = '#18181b';
+    ctx.lineWidth = 8;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(60, 96);
+    ctx.lineTo(106, 114);
+    ctx.moveTo(196, 96);
+    ctx.lineTo(150, 114);
+    ctx.stroke();
+
+    // Expressive eyes with winged eyeliner
+    [84, 172].forEach((ex) => {
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.ellipse(ex, 126, 22, 13, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#18181b';
+      ctx.beginPath();
+      ctx.arc(ex, 126, 9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(ex - 3, 123, 3, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Shouting angry mouth ("RIZWAN!")
+    ctx.fillStyle = '#991b1b';
+    ctx.beginPath();
+    ctx.ellipse(128, 186, 22, 12, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(114, 178, 28, 5);
 
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;

@@ -578,22 +578,36 @@ export class PlayerController {
   _buildBestFriendDecoy() {
     const g = new THREE.Group();
     g.position.set(0, 0, 1.75);
-    const shirtMat = new THREE.MeshStandardMaterial({ color: 0xfb8500, roughness: 0.6 });
-    const skinMat = new THREE.MeshStandardMaterial({ color: 0xe7b997, roughness: 0.6 });
-    const pantsMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 });
+    const shirtMat = new THREE.MeshStandardMaterial({ color: 0xfb8500, roughness: 0.5 });
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0xe2b18d, roughness: 0.6 });
+    const hairMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.85 });
+    const pantsMat = new THREE.MeshStandardMaterial({
+      map: this.textures?.denimPants || null,
+      color: this.textures?.denimPants ? 0xffffff : 0x1e293b,
+      roughness: 0.72
+    });
 
-    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.18, 0.56, 10), shirtMat);
-    torso.position.y = 1.05;
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.15, 10, 10), skinMat);
-    head.position.y = 1.5;
-    const legs = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.14, 0.72, 10), pantsMat);
-    legs.position.y = 0.4;
+    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.19, 0.58, 12), shirtMat);
+    torso.scale.set(1.1, 1, 0.7);
+    torso.position.y = 1.06;
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.15, 12, 12), skinMat);
+    head.scale.set(0.92, 1.08, 1);
+    head.position.y = 1.52;
+    const hair = new THREE.Mesh(new THREE.SphereGeometry(0.156, 12, 10), hairMat);
+    hair.scale.set(0.95, 0.78, 1);
+    hair.position.set(0, 1.6, 0.02);
+
+    const legGeo = new THREE.CylinderGeometry(0.08, 0.06, 0.68, 10);
+    const legL = new THREE.Mesh(legGeo, pantsMat);
+    legL.position.set(-0.1, 0.36, 0);
+    const legR = new THREE.Mesh(legGeo, pantsMat);
+    legR.position.set(0.1, 0.36, 0);
 
     const armGeo = new THREE.CapsuleGeometry(0.045, 0.32, 4, 8);
     const armL = new THREE.Mesh(armGeo, skinMat);
-    armL.position.set(-0.26, 1.24, 0);
+    armL.position.set(-0.27, 1.24, 0);
     const armR = new THREE.Mesh(armGeo, skinMat);
-    armR.position.set(0.26, 1.24, 0);
+    armR.position.set(0.27, 1.24, 0);
 
     const aura = new THREE.Mesh(
       new THREE.TorusGeometry(0.75, 0.04, 6, 20),
@@ -602,7 +616,7 @@ export class PlayerController {
     aura.rotation.x = Math.PI / 2;
     aura.position.y = 0.1;
 
-    g.add(torso, head, legs, armL, armR, aura);
+    g.add(torso, head, hair, legL, legR, armL, armR, aura);
     g.userData.armL = armL;
     g.userData.armR = armR;
     return g;

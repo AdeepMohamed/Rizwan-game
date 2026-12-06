@@ -274,39 +274,52 @@ export class ObstacleSpawner {
       maxY = 2.05;
       dodgeHint = 'dodge';
     } else if (kind === 'aunty') {
-      // Smooth realistic human aunty crossing in saree with malli-poo flower bun & market basket
-      const sareeMat = new THREE.MeshStandardMaterial({ color: 0xd90429, roughness: 0.6 });
-      const blouseMat = new THREE.MeshStandardMaterial({ color: 0xffb703, roughness: 0.65 });
-      const skinMat = new THREE.MeshStandardMaterial({ color: 0x8d583b, roughness: 0.68 });
+      // Aunty in Kanjeevaram silk saree with gold zari, bindi/glasses, jasmine bun, bangles & overflowing market basket
+      const sareeMat = this.textures?.sareeSilk
+        ? new THREE.MeshStandardMaterial({ map: this.textures.sareeSilk, roughness: 0.45 })
+        : new THREE.MeshStandardMaterial({ color: 0x9d0208, roughness: 0.55 });
+      const blouseMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, roughness: 0.5 });
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xc28a66, roughness: 0.65 });
       const hairMat = new THREE.MeshStandardMaterial({ color: 0x17151a, roughness: 0.85 });
-      const jasmineMat = new THREE.MeshStandardMaterial({ color: 0xfefce8, roughness: 0.5 });
+      const jasmineMat = new THREE.MeshStandardMaterial({ color: 0xfefce8, roughness: 0.45 });
+      const goldMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.9, roughness: 0.18 });
+      const basketMat = new THREE.MeshStandardMaterial({ color: 0xb07d4f, roughness: 0.82 });
 
-      const skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.36, 0.88, 14), sareeMat);
-      skirt.scale.set(1.05, 1, 0.82);
+      const skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.37, 0.88, 16), sareeMat);
+      skirt.scale.set(1.06, 1, 0.84);
       skirt.position.y = 0.44;
       skirt.castShadow = true;
 
-      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.19, 0.46, 12), blouseMat);
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.19, 0.46, 14), blouseMat);
       torso.scale.set(1.12, 1, 0.72);
       torso.position.y = 1.1;
 
-      const pallu = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.045, 6, 14, Math.PI * 1.1), sareeMat);
-      pallu.rotation.x = Math.PI / 2 - 0.4;
+      const pallu = new THREE.Mesh(new THREE.TorusGeometry(0.225, 0.05, 6, 16, Math.PI * 1.15), sareeMat);
+      pallu.rotation.x = Math.PI / 2 - 0.42;
       pallu.position.set(0, 1.16, 0);
 
       const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.072, 0.1, 10), skinMat);
       neck.position.y = 1.38;
 
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.155, 14, 12), skinMat);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.155, 16, 14), skinMat);
       head.scale.set(0.94, 1.06, 1);
       head.position.y = 1.56;
 
+      // Expressive glasses + red bindi
+      const glasses = new THREE.Mesh(
+        new THREE.BoxGeometry(0.21, 0.05, 0.03),
+        new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.25 })
+      );
+      glasses.position.set(0, 1.57, 0.15);
+      const bindi = new THREE.Mesh(new THREE.SphereGeometry(0.018, 6, 6), new THREE.MeshBasicMaterial({ color: 0xdc2626 }));
+      bindi.position.set(0, 1.62, 0.155);
+
       const hair = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 10), hairMat);
-      hair.position.set(0, 1.59, 0.03);
+      hair.position.set(0, 1.59, -0.02);
       const bun = new THREE.Mesh(new THREE.SphereGeometry(0.095, 10, 8), hairMat);
-      bun.position.set(0, 1.56, 0.18);
+      bun.position.set(0, 1.56, -0.17);
       const malliPoo = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.025, 6, 12), jasmineMat);
-      malliPoo.position.set(0, 1.56, 0.17);
+      malliPoo.position.set(0, 1.56, -0.16);
 
       const armGeo = new THREE.CapsuleGeometry(0.052, 0.34, 5, 8);
       const armL = new THREE.Mesh(armGeo, skinMat);
@@ -314,10 +327,35 @@ export class ObstacleSpawner {
       const armR = new THREE.Mesh(armGeo, skinMat);
       armR.position.set(0.26, 1.05, 0);
 
-      const basket = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.13, 0.28, 10), blouseMat);
-      basket.position.set(0.32, 0.78, 0);
+      const bangles = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.05, 8), goldMat);
+      bangles.position.set(-0.26, 0.9, 0);
 
-      group.add(skirt, torso, pallu, neck, head, hair, bun, malliPoo, armL, armR, basket);
+      // Woven market basket overflowing with fruits/veggies
+      const basket = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.14, 0.28, 12), basketMat);
+      basket.position.set(0.34, 0.8, 0.05);
+      const veg1 = new THREE.Mesh(new THREE.SphereGeometry(0.09, 7, 7), new THREE.MeshStandardMaterial({ color: 0xef4444 }));
+      veg1.position.set(0.32, 0.96, 0.02);
+      const veg2 = new THREE.Mesh(new THREE.SphereGeometry(0.09, 7, 7), new THREE.MeshStandardMaterial({ color: 0x22c55e }));
+      veg2.position.set(0.38, 0.96, 0.09);
+
+      group.add(
+        skirt,
+        torso,
+        pallu,
+        neck,
+        head,
+        glasses,
+        bindi,
+        hair,
+        bun,
+        malliPoo,
+        armL,
+        armR,
+        bangles,
+        basket,
+        veg1,
+        veg2
+      );
 
       halfW = 0.52;
       halfD = 0.45;
@@ -913,24 +951,42 @@ export class ObstacleSpawner {
 
   _buildRunningFriend() {
     const g = new THREE.Group();
-    const shirt = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.22, 0.19, 0.64, 12),
-      new THREE.MeshStandardMaterial({ color: 0x00b4d8, roughness: 0.6 })
-    );
+    const shirtMat = new THREE.MeshStandardMaterial({ color: 0x00b4d8, roughness: 0.5 });
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0xe2b18d, roughness: 0.6 });
+    const jeansMat = new THREE.MeshStandardMaterial({
+      map: this.textures?.denimPants || null,
+      color: this.textures?.denimPants ? 0xffffff : 0x1e293b,
+      roughness: 0.72
+    });
+    const hairMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.85 });
+
+    const shirt = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.19, 0.62, 14), shirtMat);
     shirt.scale.set(1.12, 1, 0.7);
     shirt.position.y = 1.08;
-    const head = new THREE.Mesh(
-      new THREE.SphereGeometry(0.15, 12, 10),
-      new THREE.MeshStandardMaterial({ color: 0x9b6446, roughness: 0.65 })
-    );
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.15, 14, 12), skinMat);
     head.scale.set(0.92, 1.08, 1);
-    head.position.y = 1.6;
-    const legs = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.17, 0.14, 0.72, 10),
-      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.75 })
-    );
-    legs.position.y = 0.38;
-    g.add(shirt, head, legs);
+    head.position.y = 1.58;
+    const hair = new THREE.Mesh(new THREE.SphereGeometry(0.158, 12, 10), hairMat);
+    hair.scale.set(0.95, 0.75, 1.0);
+    hair.position.set(0, 1.66, 0.02);
+
+    const armGeo = new THREE.CapsuleGeometry(0.048, 0.34, 4, 8);
+    const armL = new THREE.Mesh(armGeo, skinMat);
+    armL.position.set(-0.28, 1.25, 0);
+    armL.rotation.z = 2.4;
+    const armR = new THREE.Mesh(armGeo, skinMat);
+    armR.position.set(0.28, 1.25, 0);
+    armR.rotation.z = -2.4;
+
+    const legGeo = new THREE.CylinderGeometry(0.075, 0.058, 0.68, 10);
+    const legL = new THREE.Mesh(legGeo, jeansMat);
+    legL.position.set(-0.11, 0.36, 0.08);
+    legL.rotation.x = 0.35;
+    const legR = new THREE.Mesh(legGeo, jeansMat);
+    legR.position.set(0.11, 0.36, -0.08);
+    legR.rotation.x = -0.35;
+
+    g.add(shirt, head, hair, armL, armR, legL, legR);
     return g;
   }
 

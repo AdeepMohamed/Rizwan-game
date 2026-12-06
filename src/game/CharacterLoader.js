@@ -46,30 +46,38 @@ export class CharacterLoader {
     const skin = CHARACTER_SKINS.find((s) => s.id === skinId) || CHARACTER_SKINS[0];
     const root = new THREE.Group();
 
-    const skinMat = new THREE.MeshStandardMaterial({ color: 0xe7b997, roughness: 0.58 });
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0xe7b997, roughness: 0.56 });
     const hairMat = new THREE.MeshStandardMaterial({ color: 0x141317, roughness: 0.85 });
-    const shirtMat = new THREE.MeshStandardMaterial({ color: skin.shirtColor, roughness: 0.65 });
-    const pantsMat = new THREE.MeshStandardMaterial({ color: skin.pantsColor, roughness: 0.78 });
-    const shoeMainMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 });
-    const shoeSoleMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.45 });
-    const shoeAccentMat = new THREE.MeshStandardMaterial({ color: 0xffb703, roughness: 0.45 });
-    const frameMat = new THREE.MeshStandardMaterial({ color: 0x0e0e11, roughness: 0.25, metalness: 0.3 });
+    const shirtMat = new THREE.MeshStandardMaterial({ color: skin.shirtColor, roughness: 0.58 });
+    const cuffMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.65 });
+    const pantsMat = new THREE.MeshStandardMaterial({
+      color: textures?.denimPants ? 0xffffff : skin.pantsColor,
+      map: textures?.denimPants || null,
+      roughness: 0.72
+    });
+    const shoeMainMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.42, metalness: 0.15 });
+    const shoeSoleMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 });
+    const shoeAccentMat = new THREE.MeshStandardMaterial({ color: 0x00d2ff, emissive: 0x004466, roughness: 0.35 });
+    const frameMat = new THREE.MeshStandardMaterial({ color: 0x0e0e11, roughness: 0.18, metalness: 0.45 });
     const lensMat = new THREE.MeshStandardMaterial({
-      color: 0xe0f2fe,
-      roughness: 0.08,
-      metalness: 0.35,
+      color: 0xbae6fd,
+      roughness: 0.06,
+      metalness: 0.45,
+      envMapIntensity: 1.5,
       transparent: true,
-      opacity: 0.35
+      opacity: 0.4
     });
     const silverMat = new THREE.MeshStandardMaterial({
-      color: 0xe2e8f0,
-      roughness: 0.2,
-      metalness: 0.92
+      color: 0xf1f5f9,
+      roughness: 0.08,
+      metalness: 0.96,
+      envMapIntensity: 1.65
     });
     const goldMat = new THREE.MeshStandardMaterial({
       color: 0xfbbf24,
-      roughness: 0.25,
-      metalness: 0.85
+      roughness: 0.18,
+      metalness: 0.92,
+      envMapIntensity: 1.5
     });
 
     // Pelvis / Hips root (y = 0.88)
@@ -84,12 +92,14 @@ export class CharacterLoader {
     hipsPivot.add(pelvis);
 
     const belt = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.195, 0.195, 0.05, 14),
-      new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.45 })
+      new THREE.CylinderGeometry(0.195, 0.195, 0.055, 14),
+      new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.4 })
     );
     belt.scale.set(1.13, 1, 0.74);
     belt.position.y = 0.09;
-    hipsPivot.add(belt);
+    const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.06, 0.04), goldMat);
+    buckle.position.set(0, 0.09, -0.145);
+    hipsPivot.add(belt, buckle);
 
     // Spine / Torso Pivot
     const torsoPivot = new THREE.Group();
@@ -295,10 +305,12 @@ export class CharacterLoader {
       const deltoid = new THREE.Mesh(new THREE.SphereGeometry(0.082, 10, 10), shirtMat);
       shoulder.add(deltoid);
 
-      const upperArm = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.062, 0.27, 10), shirtMat);
-      upperArm.position.y = -0.14;
+      const upperArm = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.062, 0.25, 10), shirtMat);
+      upperArm.position.y = -0.13;
       upperArm.castShadow = true;
-      shoulder.add(upperArm);
+      const sleeveCuff = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.045, 10), cuffMat);
+      sleeveCuff.position.y = -0.24;
+      shoulder.add(upperArm, sleeveCuff);
 
       const elbow = new THREE.Group();
       elbow.position.y = -0.28;
