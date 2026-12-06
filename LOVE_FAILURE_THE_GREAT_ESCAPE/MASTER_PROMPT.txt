@@ -1,0 +1,288 @@
+# LOVE FAILURE: THE GREAT ESCAPE
+## Antigravity Master Development Prompt
+
+You are a senior game-development team. Build a complete, playable, funny 3D endless-runner game inspired by the genre of Subway Surfers and Temple Run, with an original identity, original environments, and original gameplay assets.
+
+The project must run locally in a browser. Prioritize a working game over elaborate but nonfunctional visuals.
+
+## 1. Game identity and story
+
+TITLE: LOVE FAILURE: THE GREAT ESCAPE
+TAGLINE: "One love story. Zero success. Unlimited running."
+
+Two friends are enjoying a normal day when a group of fictional, angry ex-girlfriends starts chasing them. They must run through lively South Indian streets, dodge traffic and ridiculous obstacles, collect coins, and survive for as long as possible.
+
+Keep the comedy light-hearted and suitable for a general audience. Do not portray real people as actual ex-partners or imply anything about their private relationships.
+
+## 2. Reference photographs and main character
+
+Use the images in `reference_photos/` as visual references for the main character. Inspect all images and identify the clearest views of the same person before creating the character.
+
+The intended reference look is the person shown in the navy-blue shirt, black rectangular glasses and silver chain photographs. Preserve recognizable visible features as closely as the available tools allow:
+- face shape and proportions
+- hairstyle and moustache
+- glasses
+- natural skin tone
+- navy-blue shirt and silver chain
+
+Create a recognizable, realistic-looking 3D human character, not an anime or generic cartoon character.
+
+Important technical honesty:
+- A photograph is not a rigged 3D model.
+- Do not pretend a 2D image is a controllable 3D character.
+- Do not invent an external paid image-to-3D service or require a paid API.
+- First investigate what can be built locally with the available free tools and browser technologies.
+- If a true likeness-preserving, rigged 3D model cannot be generated in this environment, build a replaceable character-loading system and a clearly labelled temporary 3D placeholder. Explain exactly what asset is still needed.
+- Do not distort the face or claim perfect likeness without checking the rendered result.
+- Keep the project fully runnable even if the final character model is not yet available.
+
+## 3. Game format and controls
+
+Build a third-person, three-lane endless runner.
+
+Desktop:
+- A / Left Arrow: move left
+- D / Right Arrow: move right
+- Space / Up Arrow: jump
+- S / Down Arrow: slide
+- Escape: pause
+
+Mobile:
+- swipe left/right to change lanes
+- swipe up to jump
+- swipe down to slide
+
+Implement smooth lane changes, jump physics, gravity, sliding, collision detection, automatic forward movement, increasing difficulty, distance, score, coins, pause, game over and restart.
+
+Controls must remain responsive. Do not let overlays or meme effects block gameplay.
+
+## 4. 3D world and environments
+
+Create a colourful, believable South Indian city atmosphere using original/procedural geometry and free, properly licensed assets where available.
+
+Create themed sections:
+1. College road
+2. Busy market
+3. Bus stand
+4. City road
+5. Wedding street
+
+Include suitable scenery such as shops, signboards, streetlights, buildings, autos, buses, bikes, fruit carts and traffic barriers. Use procedural segment generation so the road continues indefinitely. Recycle or dispose of old segments and objects to prevent memory leaks.
+
+## 5. Chasers and comedy events
+
+Create fictional female chasing characters with readable running animations and clear chase behaviour. Add varied chase distance and speed.
+
+Funny events can include:
+- a slipper flying across the road
+- an aunty unexpectedly blocking a lane
+- a friend shouting and running away
+- a wedding procession crossing the route
+- a surprise auto-rickshaw
+- a fictional ex joining the chase
+
+Keep the humour playful, non-threatening and non-sexual. Make sure every event has fair gameplay cues and can be avoided.
+
+## 6. Face-based meme reaction system — key feature
+
+Use the uploaded reference photos to create funny reaction graphics featuring the main character's recognizable face. Use the face only for harmless comedy.
+
+Meme ideas and captions:
+- PANIC MODE — "DEI! AVALA PAARU!"
+- LOVE FAILURE — "ENAKKU INTHA LOVE VENAM!"
+- SINGLE PASANGA — "NO LOVE. ONLY FREEDOM."
+- BROTHER PLEASE — "DAI ENNA VITTU POIDATHA!"
+- ENNA DA NADAKKUTHU? — confused reaction
+- AMMA CALLING — "PHONE EDU DA!"
+- THALAIVAR ESCAPED — "ESCAPE SUCCESSFUL!"
+- CAUGHT BY EX — "GAME OVER DA MAPLA!"
+
+Display memes as brief, animated overlays or stickers:
+- pop-in/pop-out
+- comic speech bubbles
+- slight rotation and zoom
+- optional screen shake for major events
+- sound effects with cooldowns
+
+Do not display memes constantly. Never obscure the road, player, obstacles or essential HUD. Provide a Meme Gallery in the menu.
+
+If the available environment cannot automatically produce accurate face cut-outs, use the supplied photos as source images for simple cropped reaction cards and clearly keep that system replaceable. Do not fabricate new facial details.
+
+## 7. Power-ups
+
+Implement:
+- Amma Call: temporary speed boost
+- Single Pasanga: temporary invincibility
+- Auto Escape: brief auto-rickshaw ride or protected movement sequence
+- Meme Shield: blocks one collision
+- Best Friend Sacrifice: temporary distraction of chasers
+- Fake Wedding: temporarily confuses chasers
+
+Each power-up needs a visible icon, activation effect, duration indicator, cooldown/balance rules and sound.
+
+## 8. Sound
+
+Use only free, properly licensed sound assets or generate simple effects with the Web Audio API. Do not require paid services or copyrighted songs.
+
+Sample original dialogue:
+- "DEI ODU DA!"
+- "MAPLA, AVALA VITTU ODU!"
+- "AMMAAAAA!"
+- "DAI ENAKKU HELP PANNU!"
+- "MAATIKITTOM DA!"
+
+Include mute and volume controls. Ensure audio starts only after a user interaction where browser rules require it.
+
+## 9. UI and screens
+
+Create a polished, responsive game interface with a strong comedy identity.
+
+Main menu:
+- game title and tagline
+- Play
+- Character Select
+- Meme Gallery
+- How to Play
+- Settings
+
+Gameplay HUD:
+- score
+- distance
+- coins
+- active power-up
+- pause button
+
+Game-over screen:
+- funny reaction image
+- final score
+- distance
+- coins collected
+- best score
+- Try Again
+- Main Menu
+- Meme Gallery
+
+All buttons must work. Save best score, coins and settings in localStorage.
+
+## 10. Technology and zero-budget requirements
+
+Use a free, browser-based stack:
+- React
+- Vite
+- Three.js (React Three Fiber only if it genuinely helps)
+- JavaScript
+- CSS
+- Web Audio API
+- localStorage
+
+Do not require:
+- paid APIs
+- paid subscriptions
+- paid plugins
+- paid 3D models
+- paid hosting
+- Unity or Unreal Engine
+
+Do not make API keys mandatory. Do not silently add paid dependencies. Prefer procedural geometry and assets with clear free licences.
+
+## 11. Architecture
+
+Keep code modular. Suggested modules:
+- GameManager
+- PlayerController
+- CharacterLoader
+- EnemyController
+- ObstacleSpawner
+- CollisionSystem
+- EnvironmentGenerator
+- CameraController
+- ScoreManager
+- MemeSystem
+- PowerUpSystem
+- AudioManager
+
+Separate game logic, rendering, UI and asset loading. Add useful comments and error handling.
+
+## 12. Performance and accessibility
+
+Target smooth performance on a mid-range gaming laptop and reasonable mobile browsers.
+
+Use:
+- object pooling
+- geometry/material reuse
+- sensible texture sizes
+- efficient animation loops
+- cleanup/disposal of old objects
+- adaptive quality settings
+- readable UI and keyboard focus
+- pause and mute controls
+
+Avoid unnecessary high-polygon assets and expensive post-processing.
+
+## 13. Required development workflow
+
+Do not attempt to create every feature in one untested pass.
+
+First inspect the workspace. If a project already exists, preserve useful code and assets.
+
+Build in stages:
+1. Project setup and working app shell
+2. Main menu and responsive UI
+3. Basic 3D road and follow camera
+4. Player movement, jump and slide
+5. Obstacles, collisions and score
+6. Chasers and chase logic
+7. Face-based meme overlays
+8. Power-ups and audio
+9. Environment variety and polish
+10. Optimization and browser testing
+
+After each stage:
+- run the application
+- inspect it in the browser
+- test the feature
+- fix console/runtime errors
+- continue without waiting for unnecessary approval
+
+If something cannot be completed with available free tools, implement the best honest working alternative and document the limitation. Never claim a feature is complete if it is only a placeholder.
+
+## 14. Testing checklist
+
+Actually test:
+- app loads
+- menu buttons work
+- game starts and pauses
+- lane changes work
+- jump and slide work
+- obstacles spawn and can be avoided
+- collisions trigger game over
+- coins and score update
+- chasers follow the player
+- meme overlays trigger and disappear
+- power-ups activate and expire
+- restart works
+- high score persists
+- mobile layout and touch controls work
+- no major console errors
+- no progressive slowdown after extended play
+
+## 15. Final delivery
+
+The project must run with:
+`npm install`
+`npm run dev`
+
+Provide:
+- complete source code
+- project structure
+- local run instructions
+- list and licences of assets used
+- tested features
+- known limitations
+- any missing asset requirements
+
+Final creative direction:
+Make it feel like an Indian comedy movie turned into a playable 3D endless runner. The player's real face should appear in funny meme reactions, but the gameplay must remain smooth and fair.
+
+FINAL LINE:
+"YOU CAN ESCAPE YOUR EX, BUT YOU CANNOT ESCAPE YOUR MEMES."
