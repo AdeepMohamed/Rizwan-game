@@ -35,7 +35,8 @@ export class GameManager {
     this.hudAccumulator = 0;
 
     this.touchStart = null;
-    this.touchConsumed = false;
+    this.laneSwipeUsed = false;
+    this.vertSwipeUsed = false;
 
     this._initThree();
     this._initSystems();
@@ -228,18 +229,9 @@ export class GameManager {
     this.cameraCtrl.reset();
   }
 
-  _vibrate(pattern) {
-    try {
-      if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-        navigator.vibrate(pattern);
-      }
-    } catch {}
-  }
-
   _triggerGameOver() {
     this.state = 'gameover';
     this._emitHud();
-    this._vibrate([60, 40, 60]);
     this.audio.playCrash();
     this.cameraCtrl.triggerShake(0.45, 0.5);
     this.cameraCtrl.setGameOverView();
@@ -314,7 +306,6 @@ export class GameManager {
       this.enemies.pushBack(0.42);
       this.player.triggerStumble();
       this.cameraCtrl.triggerShake(0.28, 0.28);
-      this._vibrate([35, 30, 45]);
       this.audio.playShieldBreak();
       this.cb.onToast?.('Meme Shield blocked! +1.2s Grace!');
       this.memes.trigger('love_failure', { force: true });
@@ -453,7 +444,6 @@ export class GameManager {
       this.scene.remove(pickedPower.pickup.group);
       this.spawner.activePowerUps.splice(pickedPower.index, 1);
       const def = this.powerUps.activate(pickedPower.pickup.def.id);
-      this._vibrate([18, 20, 28]);
       this.audio.playPowerUp();
       this.cb.onToast?.(`${def.emoji} ${def.name}: ${def.desc}`);
       if (def.id === 'best_friend' || def.id === 'fake_wedding') {
@@ -557,26 +547,13 @@ export class GameManager {
     this.rafId = requestAnimationFrame(tick);
   }
 
-  performAction(action) {
-    this._performAction(action);
-  }
-
   _performAction(action) {
     if (this.state !== 'playing') return;
     this.audio.unlock();
-    if (action === 'left' && this.player.moveLeft()) {
-      this.audio.playLane();
-      this._vibrate(8);
-    } else if (action === 'right' && this.player.moveRight()) {
-      this.audio.playLane();
-      this._vibrate(8);
-    } else if (action === 'jump' && this.player.jump(this.powerUps.getJumpBoost())) {
-      this.audio.playJump();
-      this._vibrate(10);
-    } else if (action === 'slide' && this.player.slide()) {
-      this.audio.playSlide();
-      this._vibrate(10);
-    }
+    if (action === 'left' && this.player.moveLeft()) this.audio.playLane();
+    else if (action === 'right' && this.player.moveRight()) this.audio.playLane();
+    else if (action === 'jump' && this.player.jump(this.powerUps.getJumpBoost())) this.audio.playJump();
+    else if (action === 'slide' && this.player.slide()) this.audio.playSlide();
   }
 
   _bindEvents() {
@@ -621,29 +598,28 @@ export class GameManager {
     this._onTouchStart = (e) => {
       if (this.state !== 'playing' || !e.touches[0]) return;
       this.touchStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      this.touchConsumed = false;
     };
 
     this._onTouchMove = (e) => {
-      if (this.state !== 'playing' || !this.touchStart || !e.touches[0]) return;
-      const cx = e.touches[0].clientX;
-      const cy = e.touches[0].clientY;
-      const dx = cx - this.touchStart.x;
-      const dy = cy - this.touchStart.y;
-      const threshold = 24; // Ultra-snappy mobile threshold
+      if (this.state !== 'playing' || !this.touchStart || this.touchConsumed || !e.touches[0]) return;
+      const dx = e.touches[0].clientX - this.touchStart.x;
+      const dy = e.touches[0].clientY - this.touchStart.y;
+      const threshold = 26; // Snappy mobile threshold
 
       if (Math.abs(dx) < threshold && Math.abs(dy) < threshold) return;
 
+      this.touchConsumed = true;
       if (Math.abs(dx) > Math.abs(dy)) {
         this._performAction(dx > 0 ? 'right' : 'left');
       } else {
         this._performAction(dy < 0 ? 'jump' : 'slide');
       }
-      // Reset anchor instead of locking out so rapid chained swipes (e.g. Left -> Jump) work without lifting finger!
-      this.touchStart = { x: cx, y: cy };
     };
 
     this._onTouchEnd = () => {
       this.touchStart = null;
+      this.touchConsumed = false;
     };
 
     window.addEventListener('resize', this._onResize);
