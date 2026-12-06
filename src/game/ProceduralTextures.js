@@ -38,14 +38,16 @@ export class ProceduralTextures {
         accentHex: '#ffb703',
         headline: 'DEI! AVALA PAARU!',
         subline: 'EX SQUAD ALERT - RUN FASTER',
-        imgUrl: '/assets/memes/hero-panic.webp'
+        imgUrl: '/assets/memes/headphones-vibe.webp',
+        crop: { sx: 0.26, sy: 0.20, sw: 0.58, sh: 0.40 }
       }),
       bannerHero: this.makeFaceBannerTexture({
         bgHex: '#0f172a',
         accentHex: '#00d2ff',
         headline: 'NO LOVE. ONLY FREEDOM.',
         subline: 'SPONSORED BY SINGLE PASANGA',
-        imgUrl: '/assets/memes/hero-navy.webp'
+        imgUrl: '/assets/memes/headphones-vibe.webp',
+        crop: { sx: 0.16, sy: 0.20, sw: 0.72, sh: 0.50 }
       }),
       hazardStripe: this.makeHazardTexture(),
       slideBanner: this.makeSignTexture('#be123c', '#fde047', 'SLIDE! CHAI & COOL BAR'),
@@ -615,7 +617,7 @@ export class ProceduralTextures {
   /**
    * Builds a colorful South Indian comedy street banner/billboard featuring his real face.
    */
-  static makeFaceBannerTexture({ bgHex, accentHex, headline, subline, imgUrl }) {
+  static makeFaceBannerTexture({ bgHex, accentHex, headline, subline, imgUrl, crop = null }) {
     const c = document.createElement('canvas');
     c.width = 512;
     c.height = 192;
@@ -655,7 +657,21 @@ export class ProceduralTextures {
         ctx.beginPath();
         ctx.rect(24, 24, 140, 144);
         ctx.clip();
-        ctx.drawImage(img, 24, 16, 140, 160);
+        if (crop) {
+          ctx.drawImage(
+            img,
+            img.width * crop.sx,
+            img.height * crop.sy,
+            img.width * crop.sw,
+            img.height * crop.sh,
+            24,
+            24,
+            140,
+            144
+          );
+        } else {
+          ctx.drawImage(img, 24, 16, 140, 160);
+        }
         ctx.restore();
       } else {
         ctx.fillStyle = '#334155';
